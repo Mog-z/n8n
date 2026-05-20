@@ -1,0 +1,605 @@
+{
+  "name": "Consulta CNPJ (Sheets -> BrasilAPI -> Update by row_number)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        144
+      ],
+      "id": "599ea0fa-9718-4c33-bec5-348c6529465f",
+      "name": "Start"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ciNGbkd8_9368F8Y4viEg1K52iUW_9Kt6LkUc1JrQi8",
+          "mode": "list",
+          "cachedResultName": "Planilha_Consulta_CNPJ_Completa",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ciNGbkd8_9368F8Y4viEg1K52iUW_9Kt6LkUc1JrQi8/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 931448785,
+          "mode": "list",
+          "cachedResultName": "Consulta CNPJ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ciNGbkd8_9368F8Y4viEg1K52iUW_9Kt6LkUc1JrQi8/edit#gid=931448785"
+        },
+        "options": {}
+      },
+      "id": "523e05cf-c4af-40b0-b2ab-c9a798af16a7",
+      "name": "Buscar Pendentes1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        176
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iACgaePzPx358TH4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond1",
+              "leftValue": "={{$json.status_consulta}}",
+              "rightValue": "PENDENTE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "10b7a40a-b1ed-4279-bcfe-1c830a462b4b",
+      "name": "Filtrar status = PENDENTE1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "dc252c55-9e5d-4098-9bf3-71d21f1f28d2",
+      "name": "Loop (1 por vez)1",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        560,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = ($json.cnpj ?? \"\").toString();\nconst cnpj_limpo = raw.replace(/\\D/g, \"\");\n\nreturn [{\n  ...$json,\n  cnpj_limpo,\n  cnpj_valido: cnpj_limpo.length === 14,\n}];\n"
+      },
+      "id": "9c0bdae7-25c9-48dc-8b4f-8a79f62b12f9",
+      "name": "Limpar CNPJ1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond2",
+              "leftValue": "={{$json.cnpj_valido}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3e253f6c-16a5-49ed-b8c1-64ea275b4aa5",
+      "name": "CNPJ válido?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1008,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://brasilapi.com.br/api/cnpj/v1/{{$json.cnpj_limpo}}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "d9285bed-5dc6-46c3-b3de-c67a17a0c4f0",
+      "name": "BrasilAPI - Consultar CNPJ1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1280,
+        -112
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ✅ Pega SEMPRE o item original do node Limpar CNPJ (é ele que tem row_number)\nconst original = $items(\"Limpar CNPJ1\")[0].json;\n\n// ✅ Resposta do HTTP (fullResponse = true)\nconst statusCode = $json.statusCode;\nconst body = $json.body || {};\n\nconst row_number = original.row_number;\nconst cnpj_limpo = (original.cnpj_limpo || original.cnpj || \"\").toString().replace(/\\D/g, \"\");\n\nif (!row_number) {\n  return [{\n    ...original,\n    status_consulta: \"ERRO\",\n    msg_erro: \"row_number não veio do Google Sheets\"\n  }];\n}\n\n// ERRO HTTP\nif (statusCode && statusCode >= 400) {\n  return [{\n    ...original,\n    cnpj: cnpj_limpo,\n    cnpj_limpo,\n    status_consulta: statusCode === 400 ? \"ERRO\" : \"NAO_ENCONTRADO\",\n    msg_erro: body?.message || $json.message || $json.error || \"Erro na consulta\",\n\n    nome_fantasia: \"\",\n    razao_social: \"\",\n    situacao: \"\",\n    abertura: \"\",\n    cnae_principal: \"\",\n    logradouro: \"\",\n    numero: \"\",\n    bairro: \"\",\n    municipio: \"\",\n    uf: \"\",\n    cep: \"\",\n    telefone: \"\",\n    email: \"\"\n  }];\n}\n\n// SUCESSO\nreturn [{\n  ...original,\n  cnpj: cnpj_limpo,\n  cnpj_limpo,\n\n  nome_fantasia: body.nome_fantasia || \"\",\n  razao_social: body.razao_social || \"\",\n  situacao: body.descricao_situacao_cadastral || \"\",\n  abertura: body.data_inicio_atividade || \"\",\n  cnae_principal: body.cnae_fiscal_descricao || body.cnae_fiscal || \"\",\n  logradouro: body.logradouro || \"\",\n  numero: body.numero || \"\",\n  bairro: body.bairro || \"\",\n  municipio: body.municipio || \"\",\n  uf: body.uf || \"\",\n  cep: body.cep || \"\",\n  telefone: body.ddd_telefone_1 || body.telefone || \"\",\n  email: body.email || \"\",\n\n  status_consulta: \"OK\",\n  msg_erro: \"\"\n}];\n"
+      },
+      "id": "5fc87470-c61a-447f-b94d-8aad10f42fe1",
+      "name": "Normalizar resposta (Planilha)1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ciNGbkd8_9368F8Y4viEg1K52iUW_9Kt6LkUc1JrQi8",
+          "mode": "list",
+          "cachedResultName": "Planilha_Consulta_CNPJ_Completa",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ciNGbkd8_9368F8Y4viEg1K52iUW_9Kt6LkUc1JrQi8/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 931448785,
+          "mode": "list",
+          "cachedResultName": "Consulta CNPJ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ciNGbkd8_9368F8Y4viEg1K52iUW_9Kt6LkUc1JrQi8/edit#gid=931448785"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{$json.row_number}}",
+            "cnpj": "={{$json.cnpj_limpo || $json.cnpj}}",
+            "nome_fantasia": "={{$json.nome_fantasia}}",
+            "razao_social": "={{$json.razao_social}}",
+            "situacao": "={{$json.situacao}}",
+            "abertura": "={{$json.abertura}}",
+            "cnae_principal": "={{$json.cnae_principal}}",
+            "logradouro": "={{$json.logradouro}}",
+            "numero": "={{$json.numero}}",
+            "bairro": "={{$json.bairro}}",
+            "municipio": "={{$json.municipio}}",
+            "uf": "={{$json.uf}}",
+            "cep": "={{$json.cep}}",
+            "telefone": "={{$json.telefone}}",
+            "email": "={{$json.email}}",
+            "status_consulta": "={{$json.status_consulta}}",
+            "msg_erro": "={{$json.msg_erro}}"
+          },
+          "matchingColumns": [
+            "cnpj"
+          ],
+          "schema": [
+            {
+              "id": "cnpj",
+              "displayName": "cnpj",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome_fantasia",
+              "displayName": "nome_fantasia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "razao_social",
+              "displayName": "razao_social",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "situacao",
+              "displayName": "situacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "abertura",
+              "displayName": "abertura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cnae_principal",
+              "displayName": "cnae_principal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "logradouro",
+              "displayName": "logradouro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "numero",
+              "displayName": "numero",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bairro",
+              "displayName": "bairro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "municipio",
+              "displayName": "municipio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "uf",
+              "displayName": "uf",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cep",
+              "displayName": "cep",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status_consulta",
+              "displayName": "status_consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "msg_erro",
+              "displayName": "msg_erro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4ad71f7a-5d26-456c-9423-e28c168233d2",
+      "name": "Atualizar (OK/NAO_ENCONTRADO)1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1808,
+        -112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iACgaePzPx358TH4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ciNGbkd8_9368F8Y4viEg1K52iUW_9Kt6LkUc1JrQi8",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 931448785,
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{$json.row_number}}",
+            "cnpj": "={{$json.cnpj_limpo || $json.cnpj}}",
+            "status_consulta": "ERRO",
+            "msg_erro": "CNPJ inválido (não tem 14 dígitos)"
+          },
+          "matchingColumns": [
+            "row_number"
+          ]
+        },
+        "options": {}
+      },
+      "id": "203ba419-eefc-4bd2-b56f-42584aab487f",
+      "name": "Marcar ERRO (CNPJ inválido)1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1536,
+        528
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iACgaePzPx358TH4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 25
+      },
+      "id": "d56dbcb0-6333-41bf-926c-55db1bb30fac",
+      "name": "Aguardar 1200ms1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        -112
+      ],
+      "webhookId": "3879dc30-c6bd-496d-b6fe-0465da6a87b3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Buscar Pendentes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Pendentes1": {
+      "main": [
+        [
+          {
+            "node": "Filtrar status = PENDENTE1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar status = PENDENTE1": {
+      "main": [
+        [
+          {
+            "node": "Loop (1 por vez)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop (1 por vez)1": {
+      "main": [
+        [
+          {
+            "node": "Limpar CNPJ1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop (1 por vez)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpar CNPJ1": {
+      "main": [
+        [
+          {
+            "node": "CNPJ válido?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CNPJ válido?1": {
+      "main": [
+        [
+          {
+            "node": "BrasilAPI - Consultar CNPJ1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar ERRO (CNPJ inválido)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BrasilAPI - Consultar CNPJ1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Normalizar resposta (Planilha)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar resposta (Planilha)1": {
+      "main": [
+        [
+          {
+            "node": "Atualizar (OK/NAO_ENCONTRADO)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar (OK/NAO_ENCONTRADO)1": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 1200ms1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 1200ms1": {
+      "main": [
+        [
+          {
+            "node": "Loop (1 por vez)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar ERRO (CNPJ inválido)1": {
+      "main": [
+        [
+          {
+            "node": "Loop (1 por vez)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "b6eb3d6a-3965-42d5-9127-6cef9ee08471",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "151bae6910a147e5e0f325f85e4dd9c78670a816783151fb4aff07562cf761f5"
+  },
+  "id": "38q7_vMntOrZlRG1VpqlJ",
+  "tags": []
+}

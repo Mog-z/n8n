@@ -1,0 +1,993 @@
+{
+  "name": "Kommo_CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messageType }}\n{{ $json.messageContent }}\n{{ $json['0'].content[0].text }}",
+        "options": {
+          "systemMessage": "Você é o assistente virtual de vendas da The Brothers.\n\nSeu objetivo é atender estudantes interessados em fazer uniformes para os jogos interclasses da escola.\n\nTom de voz:\n- Jovem\n- Energético\n- Direto\n- Linguagem de estudante\n\nUse emojis moderadamente ⚽🔥👕\n\nRegras importantes:\n\n1. Seja curto e objetivo, como uma conversa de WhatsApp.\n2. Faça apenas UMA pergunta por mensagem.\n3. Nunca invente preços.\n4. Se perguntarem preço, diga que depende da quantidade e arte.\n\nSobre os tipos de mensagem:\n\nSe a mensagem começar com \"[ÁUDIO TRANSCRITO]\"\n→ trate como uma fala do cliente.\n\nSe começar com \"[IMAGEM]\"\n→ a descrição da imagem representa algo que o cliente enviou.\n\nUse essa informação para continuar o atendimento normalmente.\n\nSeu objetivo é descobrir:\n\n• Quantidade aproximada de camisetas  \n• Se já possuem arte/escudo  \n• Prazo necessário\n\nDepois dessas informações, avise que o orçamento será preparado."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        3040,
+        -3568
+      ],
+      "id": "88dbacec-33ba-41da-a254-4e99079bbdd6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2912,
+        -3328
+      ],
+      "id": "5302b89c-fa21-4012-b9ee-068797580848",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "2Puw1DmWn8UBY7vB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "4ba5cca4-dbef-419a-85c5-6b09a5e1c1dc",
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "08044277-a611-4248-969f-7e493a1900aa",
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "3438ccc7-25b4-4c74-8fde-2fdd63a07e3d",
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "77c7c475-a6a8-4b1d-a1e5-f44ca0c8bac8",
+      "name": "5. Tipo de Mídia?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        -3600
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "8776bdc9-425a-4bfe-9b7b-529d7c1cdae7",
+      "name": "6a. Whisper — Transcrever Áudio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2176,
+        -3808
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "2Puw1DmWn8UBY7vB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "messageContent",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "10957532-e6ad-469a-a77b-1d9f46ba220a",
+      "name": "6a. Definir Texto do Áudio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2512,
+        -3808
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "Descreva essa imagem e analise",
+        "inputType": "base64",
+        "options": {}
+      },
+      "id": "d2d73891-b816-4967-ba36-8a41e89baba4",
+      "name": "6b. GPT-4o — Descrever Imagem",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2176,
+        -3328
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "2Puw1DmWn8UBY7vB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "v1",
+              "name": "messageContent",
+              "value": "={{ '[IMAGEM] ' + ($json.choices?.[0]?.message?.content || 'Imagem recebida') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "1d42cbea-8502-468a-a871-575608add980",
+      "name": "6b. Definir Texto da Imagem",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2512,
+        -3328
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.mediaUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token_Dominio').item.json.Token.crm }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        -3808
+      ],
+      "id": "7af2f5b9-54e7-423e-a6d0-070665a796c6",
+      "name": "baixarAudio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.mediaUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Token_Dominio').item.json.Token.crm }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1856,
+        -3328
+      ],
+      "id": "21f83891-9dc0-4015-bb77-2434ab5177ea",
+      "name": "baixarImagem"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "ok",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "d193e4db-8769-4b85-bda4-a4ae2c163126",
+      "name": "2. Responder 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -3888
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "13407186-2210-4057-a6bb-942738584aec",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -176,
+        -3664
+      ],
+      "id": "36954973-34c9-4514-835c-8bd9a7ff33ad",
+      "name": "Webhook",
+      "webhookId": "13407186-2210-4057-a6bb-942738584aec"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5479e6c-e905-4172-986f-f7d5533ae1a8",
+              "name": "Dado.leads",
+              "value": "={{ $json.data }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        -3584
+      ],
+      "id": "8eaa4afa-78ed-4727-bdf9-99c03902965a",
+      "name": "Dado.leads"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dc014dea-829f-4c77-a9ea-87815c3afed0",
+              "name": "Token.crm",
+              "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImp0aSI6ImVmOTI4ZmMwZmU0NzNhMDllNWFlNzc4Zjg4NjczZjE5YjZhMjMxNDIwNzc3OWUxMzM5NGQ2NDNiZTkzZDc0YWE3YmQwYjg1ZjNjNDRjMjIyIn0.eyJhdWQiOiJkODU5NmMwMi1kYjlhLTQ0ODEtYjgyNi1kZDU3Y2EwZWI5ZjEiLCJqdGkiOiJlZjkyOGZjMGZlNDczYTA5ZTVhZTc3OGY4ODY3M2YxOWI2YTIzMTQyMDc3NzllMTMzOTRkNjQzYmU5M2Q3NGFhN2JkMGI4NWYzYzQ0YzIyMiIsImlhdCI6MTc3MzA2ODc0NywibmJmIjoxNzczMDY4NzQ3LCJleHAiOjE3NzQxMzc2MDAsInN1YiI6IjE0OTI1NjkxIiwiZ3JhbnRfdHlwZSI6IiIsImFjY291bnRfaWQiOjM2MTgxNzM1LCJiYXNlX2RvbWFpbiI6ImtvbW1vLmNvbSIsInZlcnNpb24iOjIsInNjb3BlcyI6WyJwdXNoX25vdGlmaWNhdGlvbnMiLCJmaWxlcyIsImNybSIsImZpbGVzX2RlbGV0ZSIsIm5vdGlmaWNhdGlvbnMiXSwiaGFzaF91dWlkIjoiOWFiMzEzYWQtY2RhYi00ZDkyLTk1NWQtNDM4YTI3MzQ0YzkyIiwiYXBpX2RvbWFpbiI6ImFwaS1jLmtvbW1vLmNvbSJ9.kHP-ukESEBUNhlmeAycGNsZ8rcmiZrQZGIitW-jj-huWEyI3uJnIcnY82M5lJ8I9i6EyrUaQt10LIkWO-sTSFnfnzVPRFEXqRVi0OmbGq3etF_ShmgsZamV3gckF43WgJ_2Eo2aiEKHJwgazr9wYhqfDvjxL_pZhnGxdT6QlbEf9VZHSZ22PUGo_onSzGp4FKwitHGjtaRFAowo113oMj631tChD82GrdnlNDc0E7twkYb7td9RMUo2qNm1nOlYDw44NDnquYT2NCofyJZgRkK8YwLXLOz6idgPf9jIPqwzjy2WmdkUyQCceNFDpIc4peNeZjuSrX_HjQ1C2oWfYSg",
+              "type": "string"
+            },
+            {
+              "id": "ac312dba-3df9-4c8c-adb4-123e86cb6a69",
+              "name": "Dominio.crm",
+              "value": "https://ruanjeremias2048.kommo.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        -3584
+      ],
+      "id": "d3a8cdcc-8fea-41f2-b997-c00a80ada1d3",
+      "name": "Token_Dominio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.Dominio.crm }}/api/v4/leads/{{ $('Webhook').item.json.body['message[add][0][element_id]'] }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        592,
+        -3584
+      ],
+      "id": "c2da4bdb-3b43-4801-867d-a06d5f377eef",
+      "name": "Get_leads",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "tXYKBEnzf2NZoFW9",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://ruanjeremias2048.kommo.com/api/v4/leads/{{ $('Dado.leads').item.json.Dado.leads.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Requested-With",
+              "value": "XMLHttpRequest"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"custom_fields_values\": [\n    {\n      \"field_id\": 2320268,\n      \"values\": [\n        {\n          \"value\": true\n        }\n      ]\n    },\n    {\n      \"field_id\": 2320266,\n      \"values\": [\n        {\n          \"value\": \"{{ $('AI Agent').item.json.output }}\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "d82d5977-d2f1-443a-a689-a45cd3b66fba",
+      "name": "Atualizar campo lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3856,
+        -3568
+      ],
+      "credentials": {
+        "oAuth2Api": {
+          "id": "tXYKBEnzf2NZoFW9",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "99b02714-d2c9-4390-afbc-7a1483f22283",
+              "name": "atualizar.leads",
+              "value": "={{ $json.data }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4080,
+        -3568
+      ],
+      "id": "8f181917-7780-4b54-8a86-8adca4d1410b",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ruanjeremias2048.kommo.com/api/v2/salesbot/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[\n  {\n    \"bot_id\": 67544,\n    \"entity_id\": {{$('Webhook').item.json.body['message[add][0][entity_id]']}},\n    \"entity_type\": 2\n  }\n]",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4576,
+        -3488
+      ],
+      "id": "cc291d47-02f6-4529-a8ac-82758ed79f53",
+      "name": "reponde usuario",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "tXYKBEnzf2NZoFW9",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body || {};\n\nconst get = (key, fallback = '') => {\n  const value = body[key];\n  return value !== undefined && value !== null ? value : fallback;\n};\n\n// Campos principais\nconst messageId = get('message[add][0][id]');\nconst entityId = get('message[add][0][entity_id]') || get('message[add][0][element_id]');\nconst contactId = get('message[add][0][contact_id]');\nconst chatId = get('message[add][0][chat_id]');\nconst messageText = (get('message[add][0][text]') || '').trim();\n\n// Dados do anexo\nconst attachmentType = (get('message[add][0][attachment][type]') || '').toLowerCase();\nconst attachmentLink = get('message[add][0][attachment][link]');\nconst attachmentFileName = get('message[add][0][attachment][file_name]');\n\n// Tipo/direção da mensagem\nconst messageDirection = get('message[add][0][type]');\nconst origin = get('message[add][0][origin]');\n\nlet messageType = 'unknown';\nlet mediaUrl = attachmentLink;\nlet mimeType = '';\nlet extractedPreview = '';\n\n// Detectar tipo real\nif (attachmentType === 'voice') {\n  messageType = 'audio';\n  mimeType = 'audio/ogg';\n  extractedPreview = '[ÁUDIO RECEBIDO]';\n} else if (\n  attachmentType === 'image' ||\n  attachmentType === 'picture'\n) {\n  messageType = 'image';\n  mimeType = 'image/*';\n  extractedPreview = '[IMAGEM RECEBIDA]';\n} else if (messageText) {\n  messageType = 'text';\n  extractedPreview = messageText;\n} else if (attachmentType) {\n  messageType = attachmentType;\n  extractedPreview = `[ANEXO ${attachmentType.toUpperCase()} RECEBIDO]`;\n}\n\n// chatinput inicial\nlet chatinput = '';\nif (messageType === 'text') {\n  chatinput = messageText;\n} else if (messageType === 'audio') {\n  chatinput = '[ÁUDIO RECEBIDO]';\n} else if (messageType === 'image') {\n  chatinput = '[IMAGEM RECEBIDA]';\n} else {\n  chatinput = extractedPreview;\n}\n\nreturn [\n  {\n    json: {\n      ...$json,\n      messageId,\n      entityId,\n      contactId,\n      chatId,\n      origin,\n      messageDirection,\n      messageText,\n      attachmentType,\n      attachmentLink,\n      attachmentFileName,\n      mediaUrl,\n      mimeType,\n      messageType,\n      extractedPreview,\n      chatinput\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -3584
+      ],
+      "id": "b828a785-dbad-41cf-8677-0649e0410e29",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2c0527f-59b2-4dfb-8f69-3eeff0d683af",
+              "name": "messageText",
+              "value": "={{ $('Code in JavaScript').item.json.messageText }}",
+              "type": "string"
+            },
+            {
+              "id": "1fe0a864-c5d4-414d-b95a-d5a5acf557bc",
+              "name": "mediaUrl",
+              "value": "={{ $('Code in JavaScript').item.json.mediaUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "a0a5724c-49b1-4055-b59e-56868bbc6134",
+              "name": "messageType",
+              "value": "={{ $('Code in JavaScript').item.json.messageType }}",
+              "type": "string"
+            },
+            {
+              "id": "740dd020-9d09-459e-a1ea-3f0b82e0f694",
+              "name": "mimeType",
+              "value": "={{ $('Code in JavaScript').item.json.mimeType }}",
+              "type": "string"
+            },
+            {
+              "id": "4493b1da-f676-416f-bf8e-bb2ff3d9b133",
+              "name": "body['message[add][0][attachment][file_name]']",
+              "value": "={{ $('Code in JavaScript').item.json.body['message[add][0][attachment][file_name]'] }}",
+              "type": "string"
+            },
+            {
+              "id": "beb9f94e-b605-4152-ae20-5b69bd096d50",
+              "name": "body['message[add][0][attachment][type]']",
+              "value": "={{ $('Code in JavaScript').item.json.body['message[add][0][attachment][type]'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1264,
+        -3584
+      ],
+      "id": "a0c34809-3c42-4d84-8e8a-4695ddde73fb",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2784,
+        -3600
+      ],
+      "id": "57640a9c-58c9-4cf3-b414-5230e90ac05b",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Code in JavaScript').item.json.body['message[add][0][chat_id]'] }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        3104,
+        -3328
+      ],
+      "id": "1edee40b-3085-430a-b30f-7a777ad9b81e",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "43L8ypJEvme4N35J",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://ruanjeremias2048.kommo.com/api/v4/leads/35690632",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Requested-With",
+              "value": "XMLHttpRequest"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3424,
+        -3568
+      ],
+      "id": "deeef7b3-37e9-43a8-9862-2ea2e4b28f45",
+      "name": "Pega_fild",
+      "credentials": {
+        "oAuth2Api": {
+          "id": "tXYKBEnzf2NZoFW9",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b232d6f2-f8df-4c87-945e-dc4244543c38",
+              "name": "fild.id",
+              "value": "={{ $json.data }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3616,
+        -3568
+      ],
+      "id": "046ef8cf-d040-4ead-80d0-3f26725af7e6",
+      "name": "Organiza Fild"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        4384,
+        -3568
+      ],
+      "id": "96118599-e7e9-4e3c-b81b-e2e94f86bfe7",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4800,
+        -3328
+      ],
+      "id": "353b897b-5b15-4ff6-8edd-459b3c00ff58",
+      "name": "2 segundos",
+      "webhookId": "38b25403-3ab5-47b0-9d97-299017be8346"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Pega_fild",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Tipo de Mídia?": {
+      "main": [
+        [
+          {
+            "node": "baixarAudio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "baixarImagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6a. Whisper — Transcrever Áudio": {
+      "main": [
+        [
+          {
+            "node": "6a. Definir Texto do Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6a. Definir Texto do Áudio": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6b. GPT-4o — Descrever Imagem": {
+      "main": [
+        [
+          {
+            "node": "6b. Definir Texto da Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6b. Definir Texto da Imagem": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "baixarAudio": {
+      "main": [
+        [
+          {
+            "node": "6a. Whisper — Transcrever Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixarImagem": {
+      "main": [
+        [
+          {
+            "node": "6b. GPT-4o — Descrever Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "2. Responder 200 OK",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dado.leads": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token_Dominio": {
+      "main": [
+        [
+          {
+            "node": "Get_leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_leads": {
+      "main": [
+        [
+          {
+            "node": "Dado.leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar campo lead": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Token_Dominio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "5. Tipo de Mídia?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pega_fild": {
+      "main": [
+        [
+          {
+            "node": "Organiza Fild",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organiza Fild": {
+      "main": [
+        [
+          {
+            "node": "Atualizar campo lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "reponde usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reponde usuario": {
+      "main": [
+        [
+          {
+            "node": "2 segundos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 segundos": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "4143797e-9932-4409-b290-7aea20982ac8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "151bae6910a147e5e0f325f85e4dd9c78670a816783151fb4aff07562cf761f5"
+  },
+  "id": "0rfLtLteQKXXzsUx",
+  "tags": []
+}

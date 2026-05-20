@@ -1,0 +1,1535 @@
+{
+  "name": "kommo crm",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1NUrZ54JoXiicR_ZuGWI9HUlI3EaXGFU6iyyDlo6ZUeQ",
+          "mode": "list",
+          "cachedResultName": "Kommo_WhatsApp_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NUrZ54JoXiicR_ZuGWI9HUlI3EaXGFU6iyyDlo6ZUeQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1013551557,
+          "mode": "list",
+          "cachedResultName": "logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NUrZ54JoXiicR_ZuGWI9HUlI3EaXGFU6iyyDlo6ZUeQ/edit#gid=1013551557"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now }}",
+            "remote_jid": "={{ $('Configurações e Variáveis').item.json.phone }}",
+            "telefone": "={{ $('Configurações e Variáveis').item.json.phone }}",
+            "mensagem_whatsapp": "=Log: Lead processado via API (texto fixo)",
+            "kommo_contact_id": "={{ $json.contact_id }}",
+            "kommo_contact_name": "={{ $('Configurações e Variáveis').item.json.name }}",
+            "kommo_lead_id": "={{ $json.account_id }}",
+            "kommo_lead_name": "={{ $('Configurações e Variáveis').item.json.name }}",
+            "pipeline_id": "={{ $('Configurações e Variáveis').item.json.pipeline_id }}",
+            "status_id": "={{ $('Configurações e Variáveis').item.json.status_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "remote_jid",
+              "displayName": "remote_jid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensagem_whatsapp",
+              "displayName": "mensagem_whatsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kommo_contact_id",
+              "displayName": "kommo_contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kommo_contact_name",
+              "displayName": "kommo_contact_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kommo_lead_id",
+              "displayName": "kommo_lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kommo_lead_name",
+              "displayName": "kommo_lead_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pipeline_id",
+              "displayName": "pipeline_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status_id",
+              "displayName": "status_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1392,
+        -1024
+      ],
+      "id": "2d88123b-721b-42ce-bd11-a8764f4899a5",
+      "name": "Google Sheets - Append Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iACgaePzPx358TH4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.kommo_base_url }}/api/v4/contacts",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.kommo_access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "da97afcf-56bf-4165-a6cf-50e8bbcff2c9",
+      "name": "Buscar Contato por Telefone",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -352,
+        -512
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "notes": "Busca primeiro por telefone usando a API do Kommo"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "3f8a9b7c-5d6e-4f3a-9b8c-7d6e5f4a3b2c",
+              "leftValue": "={{ JSON.parse($json.data)._embedded.contacts.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2d009627-5af2-4281-add8-04fa5aa7c3f8",
+      "name": "Contato Encontrado por Telefone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        -528
+      ],
+      "notes": "Verifica se encontrou contato na busca por telefone"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configurações e Variáveis').item.json.kommo_base_url }}/api/v4/contacts",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $('Configurações e Variáveis').item.json.email }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis').item.json.kommo_access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "e729ffc8-2e3e-453d-a2cf-5a127ded02bb",
+      "name": "Buscar Contato por Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        -400
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "notes": "Se não encontrou por telefone, busca por email"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "4g9b0c8d-6e7f-5g4b-0c9d-8e7f6g5h4i3f",
+              "leftValue": "={{ $json._embedded?.contacts?.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "664a3c36-4602-486a-8f12-fe8da1db86aa",
+      "name": "Contato Encontrado por Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -400
+      ],
+      "notes": "Verifica se encontrou contato na busca por email"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://brothersco.kommo.com/api/v4/contacts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis').item.json.kommo_access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[\n  {\n    \"name\": \"{{ $('Configurações e Variáveis').item.json.name }}\",\n    \"custom_fields_values\": [\n      {\n        \"field_code\": \"PHONE\",\n        \"values\": [\n          {\n            \"value\": \"{{ $('Configurações e Variáveis').item.json.phone }}\",\n            \"enum_code\": \"WORK\"\n          }\n        ]\n      }{{ $('Configurações e Variáveis').item.json.email ? ',\\n      {\\n        \"field_code\": \"EMAIL\",\\n        \"values\": [\\n          {\\n            \"value\": \"' + $('Configurações e Variáveis').item.json.email + '\",\\n            \"enum_code\": \"WORK\"\\n          }\\n        ]\\n      }' : '' }}\n    ]\n  }\n]",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "806c69bd-7999-4852-ab5e-7e58699c9e90",
+      "name": "Criar Contato",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        -304
+      ],
+      "notes": "Cria novo contato no Kommo com telefone e email (se fornecido)"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "2eaf69dc-0041-403e-ad58-fd0b3c4ff6f5",
+      "name": "Unificar Dados do Contato",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        960,
+        -496
+      ],
+      "alwaysOutputData": true,
+      "notes": "Unifica os dados do contato (encontrado ou criado)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configurações e Variáveis').item.json.kommo_base_url }}/api/v4/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis').item.json.kommo_access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[\n  {\n    \"name\": \"{{ $('Configurações e Variáveis').item.json.name }}\",\n    \"pipeline_id\": {{ $('Configurações e Variáveis').item.json.pipeline_id }},\n    \"status_id\": {{ $('Configurações e Variáveis').item.json.status_id }},\n     \"_embedded\": {\n      \"contacts\": [\n        {\n          \"id\": {{ $json.id }}\n        }\n      ]\n    }\n  }\n]",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "060fc8e2-8b2e-4194-a718-6a814d055980",
+      "name": "Criar Lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1136,
+        -1040
+      ],
+      "notes": "Cria lead vinculado ao contato na pipeline especificada"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "375b520c-a597-45ba-8d73-6c563859598b",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "964e84bf-61e6-4568-9c31-e5695ef763ee",
+              "name": "=phone",
+              "value": "={{ $json.telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "50659bb5-6611-4f9f-b758-107ef54f0b65",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "37144502-2921-4552-b9b7-138defe32e51",
+              "name": "kommo_base_url",
+              "value": "https://brothersco.kommo.com",
+              "type": "string"
+            },
+            {
+              "id": "48344624-c674-4324-8185-fca6fb1ee5ed",
+              "name": "kommo_access_token",
+              "value": "=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImp0aSI6IjZhZmRmOTJiOTg4MGNmYjJjNTM0MDI5OTg5MGViYzg1NGRkYzAzOTI4NjU5ODc1MjJkNGYwNDRjYjYxNzY5NzRiY2UxYTllZTkwNTc3YTg0In0.eyJhdWQiOiIxMTM0YTllOC1kOGE4LTQxMDQtODA4Mi0yMzA0NTc5NWU0OTYiLCJqdGkiOiI2YWZkZjkyYjk4ODBjZmIyYzUzNDAyOTk4OTBlYmM4NTRkZGMwMzkyODY1OTg3NTIyZDRmMDQ0Y2I2MTc2OTc0YmNlMWE5ZWU5MDU3N2E4NCIsImlhdCI6MTc2OTcwNDM3NSwibmJmIjoxNzY5NzA0Mzc1LCJleHAiOjE3ODI3Nzc2MDAsInN1YiI6Ijg2NTk3NjAiLCJncmFudF90eXBlIjoiIiwiYWNjb3VudF9pZCI6MzM2NTg1MjMsImJhc2VfZG9tYWluIjoia29tbW8uY29tIiwidmVyc2lvbiI6Miwic2NvcGVzIjpbImNybSIsImZpbGVzIiwiZmlsZXNfZGVsZXRlIiwibm90aWZpY2F0aW9ucyIsInB1c2hfbm90aWZpY2F0aW9ucyJdLCJoYXNoX3V1aWQiOiIwMGJmZTI4My1kZjNiLTRkYWQtYjFkYS04ZjFiNGU5ZGI2NzYiLCJ1c2VyX2ZsYWdzIjowLCJhcGlfZG9tYWluIjoiYXBpLWMua29tbW8uY29tIn0.Ij3iTHmaXDdxM5OiI7HM_Z5wfcQjE3jVf-beK6BRxGPrjkBKvWFTqkX6H-GE4JwzCQJronk4woPNnkXHe0_dYcoa-fuy_s_r83T5q0wLODkXNK65Rxpm0nnCLqd96XotMzikZI47cHp4XLzv0nfatB1oqXv-NLHjOb_E725pxral87T_7jsW1cibgRd2OD4FG2J-3oHQmOJiQ7M8NFamJU8jmk_ul3h3VguQ-DzJdBrIMmR0wrznDSVFHLwxIoHuaokYuGG7Wg_gWr-8bkos2IVi6TwcNsFXh36XAm89Fm4iwaw5pP6vPl32BBV4hwA8I2DpEkoBrezLm780D5F7ww",
+              "type": "string"
+            },
+            {
+              "id": "967d74ae-3ef6-4a1a-99a9-bbd53c4d6982",
+              "name": "pipeline_id",
+              "value": "9829627",
+              "type": "string"
+            },
+            {
+              "id": "6da5695b-d3e5-4e96-a396-aebc3ce74989",
+              "name": "status_id",
+              "value": "75525087",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -736,
+        -528
+      ],
+      "id": "b70841eb-0bb1-46cf-9d8f-59c8ca76ae53",
+      "name": "Configurações e Variáveis"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Parse da string JSON\nconst parsedData = JSON.parse(item.data);\n\n// Extrai o ID\nconst id = parsedData._embedded.contacts[0].id;\n\nreturn [{\n  json: {\n    id: id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -304
+      ],
+      "id": "9b67bec5-762e-4d2f-ba96-338530bb0ede",
+      "name": "Extrair ID - Novo Contato"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Parse da string JSON\nconst parsedData = JSON.parse(item.data);\n\n// Extrai o ID\nconst id = parsedData._embedded.contacts[0].id;\n\nreturn [{\n  json: {\n    id: id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        -480
+      ],
+      "id": "03a7ef6c-06fd-44b7-bdf4-b08a13b38443",
+      "name": "Extrair ID - Email"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Captura o item de entrada\nconst item = $input.first().json;\n\n// 1. Converte a string \"data\" em um objeto JSON real\nconst parsedData = JSON.parse(item.data);\n\n// 2. Acessa a lista de contatos encontrados\nconst contacts = parsedData._embedded?.contacts || [];\n\n// 3. Mapeia e organiza os dados (focando no primeiro contato encontrado)\nconst result = contacts.map(contact => {\n  // Busca o valor do telefone dentro dos campos personalizados\n  const phoneField = contact.custom_fields_values?.find(f => f.field_code === 'PHONE');\n  const phoneNumber = phoneField ? phoneField.values[0].value : null;\n\n  return {\n    contact_id: contact.id,\n    name: contact.name,\n    phone: phoneNumber,\n    account_id: contact.account_id,\n    source: \"kommo_api_search\"\n  };\n});\n\n// 4. Retorna o resultado. Se não houver contatos, retorna um objeto indicando \"não encontrado\"\nif (result.length === 0) {\n  return [{\n    json: {\n      found: false,\n      contact_id: null,\n      message: \"Nenhum contato encontrado com este critério.\"\n    }\n  }];\n}\n\nreturn result.map(data => ({ json: { found: true, ...data } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        -656
+      ],
+      "id": "99f88df2-3ffc-4485-9aed-c9d5b29c55e6",
+      "name": "Extrair ID - Telefone"
+    },
+    {
+      "parameters": {
+        "content": "## Kommo CRM - Criar Lead Completo",
+        "height": 640,
+        "width": 3024,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -976,
+        -768
+      ],
+      "typeVersion": 1,
+      "id": "3975801b-a22e-4bd0-8397-5cb64f899696",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configurações e Variáveis').item.json.kommo_base_url }}/api/v4/leads/pipelines",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis').item.json.kommo_access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "f1e9c267-d8b2-4f27-b630-c790279d271e",
+      "name": "Listar pipelines e seus status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        192,
+        -1248
+      ],
+      "notes": "Cria novo contato no Kommo com telefone e email (se fornecido)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configurações e Variáveis').item.json.kommo_base_url }}/api/v4/leads/custom_fields",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis').item.json.kommo_access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5f1f9558-4a73-4efc-a4c0-2e9ede87ba84",
+      "name": "Listar Campos Personalizados de Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        192,
+        -1024
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Captura o item de entrada\nconst item = $input.first().json;\n\n// 1. Converte a string \"data\" em um objeto JSON real\nconst parsedData = JSON.parse(item.data);\n\n// 2. Acessa a lista de pipelines (funis)\nconst pipelines = parsedData._embedded?.pipelines || [];\n\n// 3. Mapeia e organiza as informações\nconst result = pipelines.map(pipeline => {\n  return {\n    pipeline_id: pipeline.id,\n    pipeline_name: pipeline.name,\n    is_main: pipeline.is_main,\n    // Organiza os status de cada funil\n    statuses: (pipeline._embedded?.statuses || []).map(status => {\n      return {\n        status_id: status.id,\n        status_name: status.name,\n        sort: status.sort,\n        color: status.color,\n        type: status.type // 1 = leads de entrada, 0 = etapas normais\n      };\n    })\n  };\n});\n\n// 4. Retorna os dados no formato que o n8n espera\nreturn result.map(p => ({ json: p }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        -1248
+      ],
+      "id": "4953fe67-8584-46a1-aad4-0110826f4949",
+      "name": "Extrair dados pipeline e status"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tenta ler o JSON. Se já for objeto (n8n às vezes faz o parse automático), usa direto.\nconst jsonData = typeof $input.item.json.data === 'string' \n  ? JSON.parse($input.item.json.data) \n  : $input.item.json;\n\n// Verifica se a estrutura de campos existe (Uso do ?. para evitar erro de undefined)\nconst customFields = jsonData._embedded?.custom_fields || [];\n\nif (customFields.length === 0) {\n  return { json: { message: \"Nenhum campo personalizado encontrado. Verifique a URL do node anterior.\" } };\n}\n\n// Organiza os dados de forma estruturada\nconst organizedFields = customFields.map(field => {\n  const organizedField = {\n    id: field.id,\n    name: field.name,\n    type: field.type,\n    code: field.code,\n    sort: field.sort\n  };\n\n  if (field.enums && field.enums.length > 0) {\n    organizedField.options = field.enums.map(option => ({\n      id: option.id,\n      value: option.value\n    }));\n  }\n\n  return organizedField;\n});\n\n// Retorna os dados organizados por categoria\nreturn {\n  json: {\n    total_fields: jsonData._total_items || organizedFields.length,\n    fields_by_category: {\n      custom_fields: organizedFields,\n      field_mapping: organizedFields.reduce((acc, f) => {\n        acc[f.id] = f.name;\n        return acc;\n      }, {})\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        -1024
+      ],
+      "id": "ba5a903e-d73a-4278-bc05-a495dce8d1a5",
+      "name": "Extrair dados capos personalizados"
+    },
+    {
+      "parameters": {
+        "content": "## Kommo CRM - Como Ver ID das Pipeline e dos Campos Personalizado",
+        "height": 640,
+        "width": 832,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -16,
+        -1472
+      ],
+      "typeVersion": 1,
+      "id": "657a24ac-b88f-4c89-85c8-a8a96559c0c9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1024,
+        976
+      ],
+      "id": "79da81d9-581c-4e58-9cfe-acbcf0000ea6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1NUrZ54JoXiicR_ZuGWI9HUlI3EaXGFU6iyyDlo6ZUeQ",
+          "mode": "list",
+          "cachedResultName": "Kommo_WhatsApp_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NUrZ54JoXiicR_ZuGWI9HUlI3EaXGFU6iyyDlo6ZUeQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1013551557,
+          "mode": "list",
+          "cachedResultName": "logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NUrZ54JoXiicR_ZuGWI9HUlI3EaXGFU6iyyDlo6ZUeQ/edit#gid=1013551557"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now }}",
+            "remote_jid": "={{ $('Configurações e Variáveis1').item.json.phone }}",
+            "telefone": "={{ $('Configurações e Variáveis1').item.json.phone }}",
+            "mensagem_whatsapp": "=Log: Lead processado via API (texto fixo)",
+            "kommo_contact_id": "={{ $json.contact_id }}",
+            "kommo_contact_name": "={{ $('Configurações e Variáveis1').item.json.name }}",
+            "kommo_lead_id": "={{ $json.account_id }}",
+            "kommo_lead_name": "={{ $('Configurações e Variáveis1').item.json.name }}",
+            "pipeline_id": "={{ $('Configurações e Variáveis1').item.json.pipeline_id }}",
+            "status_id": "={{ $('Configurações e Variáveis1').item.json.status_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "remote_jid",
+              "displayName": "remote_jid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensagem_whatsapp",
+              "displayName": "mensagem_whatsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kommo_contact_id",
+              "displayName": "kommo_contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kommo_contact_name",
+              "displayName": "kommo_contact_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kommo_lead_id",
+              "displayName": "kommo_lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kommo_lead_name",
+              "displayName": "kommo_lead_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pipeline_id",
+              "displayName": "pipeline_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status_id",
+              "displayName": "status_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1216,
+        848
+      ],
+      "id": "7c00bfe2-b30b-4f50-9166-2217fbdd6fbd",
+      "name": "Google Sheets - Append Log1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iACgaePzPx358TH4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.kommo_base_url }}/api/v4/contacts ",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.kommo_access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "a5dfc015-7d73-4377-985e-20d4f8d95ea7",
+      "name": "Buscar Contato por Telefone1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -400,
+        992
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "notes": "Busca primeiro por telefone usando a API do Kommo"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "3f8a9b7c-5d6e-4f3a-9b8c-7d6e5f4a3b2c",
+              "leftValue": "={{ JSON.parse($json.data)._embedded.contacts.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1ed58652-a139-4c5f-a737-f2b8f1aebbcf",
+      "name": "Contato Encontrado por Telefone?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        976
+      ],
+      "notes": "Verifica se encontrou contato na busca por telefone"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configurações e Variáveis1').item.json.kommo_base_url }}/api/v4/contacts",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $('Configurações e Variáveis1').item.json.email }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis1').item.json.kommo_access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "f6474b6f-9fad-4cd3-bfaa-32a483446006",
+      "name": "Buscar Contato por Email1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        32,
+        1104
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "notes": "Se não encontrou por telefone, busca por email"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "4g9b0c8d-6e7f-5g4b-0c9d-8e7f6g5h4i3f",
+              "leftValue": "={{ $json._embedded?.contacts?.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4e15d31f-56d0-4514-9331-85950678da0b",
+      "name": "Contato Encontrado por Email?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        256,
+        1104
+      ],
+      "notes": "Verifica se encontrou contato na busca por email"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://ruanjeremias65.kommo.com/api/v4/contacts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis1').item.json.kommo_access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[\n  {\n    \"name\": \"{{ $('Configurações e Variáveis1').item.json.name }}\",\n    \"custom_fields_values\": [\n      {\n        \"field_code\": \"PHONE\",\n        \"values\": [\n          {\n            \"value\": \"{{ $('Configurações e Variáveis1').item.json.phone }}\",\n            \"enum_code\": \"WORK\"\n          }\n        ]\n      }{{ $('Configurações e Variáveis1').item.json.email ? ',\\n      {\\n        \"field_code\": \"EMAIL\",\\n        \"values\": [\\n          {\\n            \"value\": \"' + $('Configurações e Variáveis1').item.json.email + '\",\\n            \"enum_code\": \"WORK\"\\n          }\\n        ]\\n      }' : '' }}\n    ]\n  }\n]",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "eb270164-af96-42ae-96fb-a5e4e441b174",
+      "name": "Criar Contato1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        1200
+      ],
+      "notes": "Cria novo contato no Kommo com telefone e email (se fornecido)"
+    },
+    {
+      "parameters": {},
+      "id": "d7d8e3c5-f17f-476a-b385-1a8cdf56e165",
+      "name": "Unificar Dados do Contato1",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        912,
+        1008
+      ],
+      "alwaysOutputData": true,
+      "notes": "Unifica os dados do contato (encontrado ou criado)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configurações e Variáveis1').item.json.kommo_base_url }}/api/v4/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis1').item.json.kommo_access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=[\n  {\n    \"name\": \"{{ $('Configurações e Variáveis1').item.json.name }}\",\n    \"pipeline_id\": {{ $('Configurações e Variáveis1').item.json.pipeline_id }},\n    \"status_id\": {{ $('Configurações e Variáveis1').item.json.status_id }},\n     \"_embedded\": {\n      \"contacts\": [\n        {\n          \"id\": {{ $json.id }}\n        }\n      ]\n    }\n  }\n]",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "b79499d1-b021-46e3-b7f5-21c71d7d8217",
+      "name": "Criar Lead1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1216,
+        1120
+      ],
+      "notes": "Cria lead vinculado ao contato na pipeline especificada"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "375b520c-a597-45ba-8d73-6c563859598b",
+              "name": "name",
+              "value": "{{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "964e84bf-61e6-4568-9c31-e5695ef763ee",
+              "name": "=phone",
+              "value": "{{ $json.telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "50659bb5-6611-4f9f-b758-107ef54f0b65",
+              "name": "email",
+              "value": "{{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "37144502-2921-4552-b9b7-138defe32e51",
+              "name": "kommo_base_url",
+              "value": "https://ruanjeremias65.kommo.com",
+              "type": "string"
+            },
+            {
+              "id": "48344624-c674-4324-8185-fca6fb1ee5ed",
+              "name": "kommo_access_token",
+              "value": "=eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImp0aSI6IjM2NzUxNWQ0Mzg3OTlhYjg4NTFkMzY1NTY0ZThlOTdmMzJhNzBiYWNlNGM1OGVkOTI1NGQ0MDE2MGJlOGJmMjhkYzE5YzQzNTNmNWI1ZWIwIn0.eyJhdWQiOiJlY2EzOTNlZi1kYzJkLTQxYzAtOTM1Yi03NjgzMzQ5MjRjMWYiLCJqdGkiOiIzNjc1MTVkNDM4Nzk5YWI4ODUxZDM2NTU2NGU4ZTk3ZjMyYTcwYmFjZTRjNThlZDkyNTRkNDAxNjBiZThiZjI4ZGMxOWM0MzUzZjViNWViMCIsImlhdCI6MTc3MjU2NjYxMywibmJmIjoxNzcyNTY2NjEzLCJleHAiOjE3NzQ3NDI0MDAsInN1YiI6IjE0ODQyNzI3IiwiZ3JhbnRfdHlwZSI6IiIsImFjY291bnRfaWQiOjM2MTExNjYzLCJiYXNlX2RvbWFpbiI6ImtvbW1vLmNvbSIsInZlcnNpb24iOjIsInNjb3BlcyI6WyJwdXNoX25vdGlmaWNhdGlvbnMiLCJmaWxlcyIsImNybSIsImZpbGVzX2RlbGV0ZSIsIm5vdGlmaWNhdGlvbnMiXSwiaGFzaF91dWlkIjoiNDQzOWM3YWMtNDQ5Ni00NWNhLWI0OTEtYmQ3OGE0ZDMwYTMzIiwiYXBpX2RvbWFpbiI6ImFwaS1jLmtvbW1vLmNvbSJ9.HwBk3rI38F_2QKo0jWsRYDJeR3Rj3ALK5ACZ1tOwa4Dizv8FkvcFrDHa1K1xQWwiG6r9cVn5ExH34UkPgrdWtv8Tq6t-6JtckqfZBrn-56C6gyyzXtNufCzHwUb0V1HCJa7knCKsfG0_2QdQSsARyh_f9DwoRxp7N-SSkbOlDP9JI8ygKIzfNQCn3VDm_K70t93WktahGTKog3V56yX50jwEDS14FWiu1JCaJKzle_WFiYAefNxZz95-5zpfgktmYh9DRxUHYCBnFeqVCteX_G1XTc7XWA62XrxsTzmIZhPfZvLmAXGcvusXQ1RLGjDWFQdO0GOt2m_9gxcKW80vvQ",
+              "type": "string"
+            },
+            {
+              "id": "967d74ae-3ef6-4a1a-99a9-bbd53c4d6982",
+              "name": "pipeline_id",
+              "value": "13197427",
+              "type": "string"
+            },
+            {
+              "id": "6da5695b-d3e5-4e96-a396-aebc3ce74989",
+              "name": "status_id",
+              "value": "101764307",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -784,
+        976
+      ],
+      "id": "bae3c1ed-b0be-4501-afd1-eb671a836f71",
+      "name": "Configurações e Variáveis1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Parse da string JSON\nconst parsedData = JSON.parse(item.data);\n\n// Extrai o ID\nconst id = parsedData._embedded.contacts[0].id;\n\nreturn [{\n  json: {\n    id: id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        1200
+      ],
+      "id": "5f55f52d-ce6f-4cf3-8071-b3f6dd5e62b6",
+      "name": "Extrair ID - Novo Contato1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Parse da string JSON\nconst parsedData = JSON.parse(item.data);\n\n// Extrai o ID\nconst id = parsedData._embedded.contacts[0].id;\n\nreturn [{\n  json: {\n    id: id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        1024
+      ],
+      "id": "f8c1f3e7-54ec-468b-a6ef-3e98112f413d",
+      "name": "Extrair ID - Email1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Captura o item de entrada\nconst item = $input.first().json;\n\n// 1. Converte a string \"data\" em um objeto JSON real\nconst parsedData = JSON.parse(item.data);\n\n// 2. Acessa a lista de contatos encontrados\nconst contacts = parsedData._embedded?.contacts || [];\n\n// 3. Mapeia e organiza os dados (focando no primeiro contato encontrado)\nconst result = contacts.map(contact => {\n  // Busca o valor do telefone dentro dos campos personalizados\n  const phoneField = contact.custom_fields_values?.find(f => f.field_code === 'PHONE');\n  const phoneNumber = phoneField ? phoneField.values[0].value : null;\n\n  return {\n    contact_id: contact.id,\n    name: contact.name,\n    phone: phoneNumber,\n    account_id: contact.account_id,\n    source: \"kommo_api_search\"\n  };\n});\n\n// 4. Retorna o resultado. Se não houver contatos, retorna um objeto indicando \"não encontrado\"\nif (result.length === 0) {\n  return [{\n    json: {\n      found: false,\n      contact_id: null,\n      message: \"Nenhum contato encontrado com este critério.\"\n    }\n  }];\n}\n\nreturn result.map(data => ({ json: { found: true, ...data } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        848
+      ],
+      "id": "a5f0ac00-e03f-41b6-97a7-9073210ac404",
+      "name": "Extrair ID - Telefone1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configurações e Variáveis1').item.json.kommo_base_url }}/api/v4/leads/pipelines",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis1').item.json.kommo_access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "id": "405143e2-e0a2-4f42-945a-f46593109fb9",
+      "name": "Listar pipelines e seus status1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        320
+      ],
+      "notes": "Cria novo contato no Kommo com telefone e email (se fornecido)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configurações e Variáveis1').item.json.kommo_base_url }}/api/v4/leads/custom_fields",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Configurações e Variáveis1').item.json.kommo_access_token }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cb1f72e0-8151-46df-9f97-7e6841e4b74f",
+      "name": "Listar Campos Personalizados de Leads1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Captura o item de entrada\nconst item = $input.first().json;\n\n// 1. Converte a string \"data\" em um objeto JSON real\nconst parsedData = JSON.parse(item.data);\n\n// 2. Acessa a lista de pipelines (funis)\nconst pipelines = parsedData._embedded?.pipelines || [];\n\n// 3. Mapeia e organiza as informações\nconst result = pipelines.map(pipeline => {\n  return {\n    pipeline_id: pipeline.id,\n    pipeline_name: pipeline.name,\n    is_main: pipeline.is_main,\n    // Organiza os status de cada funil\n    statuses: (pipeline._embedded?.statuses || []).map(status => {\n      return {\n        status_id: status.id,\n        status_name: status.name,\n        sort: status.sort,\n        color: status.color,\n        type: status.type // 1 = leads de entrada, 0 = etapas normais\n      };\n    })\n  };\n});\n\n// 4. Retorna os dados no formato que o n8n espera\nreturn result.map(p => ({ json: p }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        320
+      ],
+      "id": "99d67f47-9d07-45dc-848a-67107dcb03b7",
+      "name": "Extrair dados pipeline e status1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tenta ler o JSON. Se já for objeto (n8n às vezes faz o parse automático), usa direto.\nconst jsonData = typeof $input.item.json.data === 'string' \n  ? JSON.parse($input.item.json.data) \n  : $input.item.json;\n\n// Verifica se a estrutura de campos existe (Uso do ?. para evitar erro de undefined)\nconst customFields = jsonData._embedded?.custom_fields || [];\n\nif (customFields.length === 0) {\n  return { json: { message: \"Nenhum campo personalizado encontrado. Verifique a URL do node anterior.\" } };\n}\n\n// Organiza os dados de forma estruturada\nconst organizedFields = customFields.map(field => {\n  const organizedField = {\n    id: field.id,\n    name: field.name,\n    type: field.type,\n    code: field.code,\n    sort: field.sort\n  };\n\n  if (field.enums && field.enums.length > 0) {\n    organizedField.options = field.enums.map(option => ({\n      id: option.id,\n      value: option.value\n    }));\n  }\n\n  return organizedField;\n});\n\n// Retorna os dados organizados por categoria\nreturn {\n  json: {\n    total_fields: jsonData._total_items || organizedFields.length,\n    fields_by_category: {\n      custom_fields: organizedFields,\n      field_mapping: organizedFields.reduce((acc, f) => {\n        acc[f.id] = f.name;\n        return acc;\n      }, {})\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        528
+      ],
+      "id": "e1d0dce9-471d-4d0b-82fa-520c86538c42",
+      "name": "Extrair dados capos personalizados1"
+    },
+    {
+      "parameters": {
+        "content": "## Kommo CRM - Como Ver ID das Pipeline e dos Campos Personalizado",
+        "height": 640,
+        "width": 832,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "6cb6b5d3-daf1-4bf7-bbdb-c730757f8b0c",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Buscar Contato por Telefone": {
+      "main": [
+        [
+          {
+            "node": "Contato Encontrado por Telefone?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contato Encontrado por Telefone?": {
+      "main": [
+        [
+          {
+            "node": "Extrair ID - Telefone",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar Contato por Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Contato por Email": {
+      "main": [
+        [
+          {
+            "node": "Contato Encontrado por Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contato Encontrado por Email?": {
+      "main": [
+        [
+          {
+            "node": "Extrair ID - Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar Contato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Contato": {
+      "main": [
+        [
+          {
+            "node": "Extrair ID - Novo Contato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unificar Dados do Contato": {
+      "main": [
+        []
+      ]
+    },
+    "Criar Lead": {
+      "main": [
+        []
+      ]
+    },
+    "Configurações e Variáveis": {
+      "main": [
+        [
+          {
+            "node": "Buscar Contato por Telefone",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Listar Campos Personalizados de Leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Listar pipelines e seus status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair ID - Novo Contato": {
+      "main": [
+        [
+          {
+            "node": "Unificar Dados do Contato",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Extrair ID - Email": {
+      "main": [
+        [
+          {
+            "node": "Unificar Dados do Contato",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extrair ID - Telefone": {
+      "main": [
+        [
+          {
+            "node": "Unificar Dados do Contato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar pipelines e seus status": {
+      "main": [
+        [
+          {
+            "node": "Extrair dados pipeline e status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Campos Personalizados de Leads": {
+      "main": [
+        [
+          {
+            "node": "Extrair dados capos personalizados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Configurações e Variáveis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Append Log": {
+      "main": [
+        []
+      ]
+    },
+    "Buscar Contato por Telefone1": {
+      "main": [
+        [
+          {
+            "node": "Contato Encontrado por Telefone?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contato Encontrado por Telefone?1": {
+      "main": [
+        [
+          {
+            "node": "Extrair ID - Telefone1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar Contato por Email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Contato por Email1": {
+      "main": [
+        [
+          {
+            "node": "Contato Encontrado por Email?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contato Encontrado por Email?1": {
+      "main": [
+        [
+          {
+            "node": "Extrair ID - Email1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar Contato1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Contato1": {
+      "main": [
+        [
+          {
+            "node": "Extrair ID - Novo Contato1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurações e Variáveis1": {
+      "main": [
+        [
+          {
+            "node": "Buscar Contato por Telefone1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Listar Campos Personalizados de Leads1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Listar pipelines e seus status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair ID - Novo Contato1": {
+      "main": [
+        [
+          {
+            "node": "Unificar Dados do Contato1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair ID - Email1": {
+      "main": [
+        [
+          {
+            "node": "Unificar Dados do Contato1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair ID - Telefone1": {
+      "main": [
+        [
+          {
+            "node": "Unificar Dados do Contato1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar pipelines e seus status1": {
+      "main": [
+        [
+          {
+            "node": "Extrair dados pipeline e status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Campos Personalizados de Leads1": {
+      "main": [
+        [
+          {
+            "node": "Extrair dados capos personalizados1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair dados capos personalizados1": {
+      "main": [
+        []
+      ]
+    },
+    "Unificar Dados do Contato1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Append Log1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Criar Lead1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6477986b-2608-4cdc-a8f3-00599badc385",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "151bae6910a147e5e0f325f85e4dd9c78670a816783151fb4aff07562cf761f5"
+  },
+  "id": "2VcusZPWG23phbpxthpcg",
+  "tags": []
+}

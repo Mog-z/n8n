@@ -1,0 +1,277 @@
+{
+  "name": "Criador de HTML em PDF - com API Gotenberg",
+  "nodes": [
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Relatório de Vendas</title>\n  <style>\n    /* Reset simples */\n    * {\n      margin: 0;\n      padding: 0;\n      box-sizing: border-box;\n      font-family: \"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif;\n    }\n\n    body {\n      background: #f4f6f9;\n      color: #333;\n      padding: 20px;\n    }\n\n    header {\n      background: linear-gradient(135deg, #4e73df, #1cc88a);\n      color: white;\n      padding: 30px;\n      border-radius: 15px;\n      text-align: center;\n      margin-bottom: 30px;\n      box-shadow: 0 4px 15px rgba(0,0,0,0.1);\n    }\n\n    header h1 {\n      font-size: 2.5rem;\n      margin-bottom: 10px;\n    }\n\n    header p {\n      font-size: 1.1rem;\n      opacity: 0.9;\n    }\n\n    .card-container {\n      display: grid;\n      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n      gap: 20px;\n      margin-bottom: 30px;\n    }\n\n    .card {\n      background: white;\n      border-radius: 12px;\n      padding: 20px;\n      box-shadow: 0 3px 12px rgba(0,0,0,0.08);\n      transition: transform 0.2s;\n    }\n\n    .card:hover {\n      transform: translateY(-5px);\n    }\n\n    .card h2 {\n      font-size: 1.2rem;\n      margin-bottom: 10px;\n      color: #555;\n    }\n\n    .card p {\n      font-size: 1.6rem;\n      font-weight: bold;\n      color: #1cc88a;\n    }\n\n    table {\n      width: 100%;\n      border-collapse: collapse;\n      background: white;\n      border-radius: 12px;\n      overflow: hidden;\n      box-shadow: 0 3px 12px rgba(0,0,0,0.08);\n    }\n\n    th, td {\n      padding: 15px;\n      text-align: left;\n    }\n\n    th {\n      background: #4e73df;\n      color: white;\n      font-size: 1rem;\n    }\n\n    tr:nth-child(even) {\n      background: #f9f9f9;\n    }\n\n    tr:hover {\n      background: #f1f7ff;\n    }\n\n    footer {\n      margin-top: 40px;\n      text-align: center;\n      color: #666;\n      font-size: 0.9rem;\n    }\n  </style>\n</head>\n<body>\n  <header>\n    <h1>📊 Relatório de Vendas</h1>\n    <p>Resumo das vendas do mês de Setembro de 2025</p>\n  </header>\n\n  <section class=\"card-container\">\n    <div class=\"card\">\n      <h2>Total de Vendas</h2>\n      <p>R$ 125.000</p>\n    </div>\n    <div class=\"card\">\n      <h2>Pedidos Realizados</h2>\n      <p>842</p>\n    </div>\n    <div class=\"card\">\n      <h2>Ticket Médio</h2>\n      <p>R$ 148,46</p>\n    </div>\n    <div class=\"card\">\n      <h2>Clientes Ativos</h2>\n      <p>652</p>\n    </div>\n  </section>\n\n  <section>\n    <h2 style=\"margin: 15px 0;\">📑 Detalhamento de Vendas</h2>\n    <table>\n      <thead>\n        <tr>\n          <th>Data</th>\n          <th>Produto</th>\n          <th>Categoria</th>\n          <th>Quantidade</th>\n          <th>Valor Total</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr>\n          <td>02/09/2025</td>\n          <td>Notebook Dell</td>\n          <td>Eletrônicos</td>\n          <td>5</td>\n          <td>R$ 25.000</td>\n        </tr>\n        <tr>\n          <td>05/09/2025</td>\n          <td>Smartphone Samsung</td>\n          <td>Eletrônicos</td>\n          <td>12</td>\n          <td>R$ 18.600</td>\n        </tr>\n        <tr>\n          <td>10/09/2025</td>\n          <td>Cadeira Gamer</td>\n          <td>Móveis</td>\n          <td>8</td>\n          <td>R$ 9.600</td>\n        </tr>\n        <tr>\n          <td>15/09/2025</td>\n          <td>Monitor LG 27\"</td>\n          <td>Eletrônicos</td>\n          <td>10</td>\n          <td>R$ 12.500</td>\n        </tr>\n        <tr>\n          <td>20/09/2025</td>\n          <td>Teclado Mecânico</td>\n          <td>Acessórios</td>\n          <td>25</td>\n          <td>R$ 6.250</td>\n        </tr>\n      </tbody>\n    </table>\n  </section>\n\n  <footer>\n    <p>© 2025 Relatório de Vendas - Desenvolvido com 💙 em HTML & CSS</p>\n  </footer>\n</body>\n</html>\n"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        192
+      ],
+      "id": "30c80fbe-6d6d-4caf-8439-cbb799688267",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "html",
+        "options": {
+          "fileName": "index.html",
+          "mimeType": "text/html"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        192
+      ],
+      "id": "d6cc2aeb-7364-43d7-8232-b66e3c74e0df",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        336
+      ],
+      "id": "52fc7a76-a220-4fe0-b931-0d6c5565b80d",
+      "name": "When clicking ‘Execute workflow’",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "854fd544-056c-4f54-bf43-cdd60c9ebe13",
+              "name": "html",
+              "value": "={{ $json.html.base64Encode() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        192,
+        192
+      ],
+      "id": "5a872171-7ac4-401a-bc88-4b1b2bf282cd",
+      "name": "Campos"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://SEUDOMIO.COM/forms/chromium/convert/url",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.URL }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "myURL.pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        480
+      ],
+      "id": "6c7a7c63-d9a6-4f09-8216-fb6b056b67f8",
+      "name": "URL para PDF"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "854fd544-056c-4f54-bf43-cdd60c9ebe13",
+              "name": "URL",
+              "value": "=https://alcenicorrea.com/",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        480
+      ],
+      "id": "7e90970b-e496-4bcb-8655-aa604be950d1",
+      "name": "URL"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n-1-gotenberg.mbsyg5.easypanel.host/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "myhtmlpdf.pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        304
+      ],
+      "id": "c41d5e6b-2e94-4543-9267-aabb40a50e19",
+      "name": "HTML para PDF"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n-1-gotenberg.mbsyg5.easypanel.host/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "my.pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        80
+      ],
+      "id": "faf3160d-f52d-46f5-a694-2b03d52289a8",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Campos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "HTML para PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campos": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "URL": {
+      "main": [
+        [
+          {
+            "node": "URL para PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "HTML para PDF": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "13071751-9cd8-418b-acfe-5e177a434899",
+  "meta": {
+    "instanceId": "151bae6910a147e5e0f325f85e4dd9c78670a816783151fb4aff07562cf761f5"
+  },
+  "id": "udLHZq2RQOZ5Y6tk",
+  "tags": []
+}

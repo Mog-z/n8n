@@ -1,0 +1,703 @@
+{
+  "name": "assistente Domi 09",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// === NORMALIZADOR EVOLUTION - VERSÃO ANTI-LOOP CORRIGIDA ===\nconst body = $json.body?.data || $json.body || {};\n\n// Evita loop (se a própria instância enviou)\nif (body?.key?.fromMe === true || body?.fromMe === true) {\n  return [];\n}\n\n// 1) TEXTO DO USUÁRIO\nconst userText =\n  body?.message?.conversation ??\n  body?.message?.text ??\n  body?.message?.extendedTextMessage?.text ??\n  body?.message?.ephemeralMessage?.message?.extendedTextMessage?.text ??\n  body?.text ??\n  body?.messages?.[0]?.message?.conversation ??\n  \"\";\n\n// 2) NÚMERO\nconst remoteJid =\n  body?.key?.remoteJid ??\n  body?.remoteJid ??\n  body?.messages?.[0]?.key?.remoteJid ??\n  \"\";\nconst number = String(remoteJid).split(\"@\")[0].replace(/\\D/g, \"\");\n\n// 3) DETECÇÃO DE NOME\nconst rawName =\n  body?.pushName ??\n  body?.notifyName ??\n  body?.senderName ??\n  body?.messages?.[0]?.pushName ??\n  \"\";\n\nfunction extractFirstName(n) {\n  if (!n || typeof n !== \"string\") return null;\n  const cleaned = n\n    .normalize(\"NFKD\")\n    .replace(/[^\\p{L}\\s'-]/gu, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n  if (!cleaned) return null;\n\n  const parts = cleaned.split(\" \").filter(Boolean);\n  const blacklist = new Set([\"whatsapp\",\"iphone\",\"android\",\"user\",\"contato\",\"you\",\"vc\",\"voce\"]);\n  for (let p of parts) {\n    const token = p.toLowerCase();\n    if (blacklist.has(token)) continue;\n    if (/^\\d+$/.test(token)) continue;\n    if (p.length < 2 || p.length > 24) continue;\n    return p.charAt(0).toUpperCase() + p.slice(1);\n  }\n  return null;\n}\nconst firstName = extractFirstName(rawName);\n\n// 4) DATA/HORA - SISTEMA INFALÍVEL\nconst agora = new Date();\nconst horaUTC = agora.getUTCHours();\nconst minutoUTC = agora.getUTCMinutes();\nconst offsetBrasil = -3;\n\nlet horaBrasil = horaUTC + offsetBrasil;\nif (horaBrasil < 0) horaBrasil += 24;\nif (horaBrasil >= 24) horaBrasil -= 24;\n\nconst horaFormatada = String(horaBrasil).padStart(2, '0');\nconst minutoFormatado = String(minutoUTC).padStart(2, '0');\n\n// SAUDAÇÃO PERFEITA\nlet greeting;\nif (horaBrasil >= 5 && horaBrasil < 12) {\n  greeting = \"Bom dia! ☀️\";\n} else if (horaBrasil >= 12 && horaBrasil < 18) {\n  greeting = \"Boa tarde! 🌤️\";\n} else {\n  greeting = \"Boa noite! 🌙\";\n}\n\nconst ano = agora.getFullYear();\nconst mes = String(agora.getMonth() + 1).padStart(2, '0');\nconst dia = String(agora.getDate()).padStart(2, '0');\nconst dateISO = `${ano}-${mes}-${dia}`;\nconst timeHM = `${horaFormatada}:${minutoFormatado}`;\nconst weekday = agora.toLocaleDateString(\"pt-BR\", { weekday: \"long\" });\nconst tz = \"America/Sao_Paulo\";\n\n// 5) DETECÇÃO ANTI-LOOP - VERSÃO SUPER PERMISSIVA PARA \"OI\"\nconst userMessage = userText.toLowerCase().trim();\n\n// LISTA COMPLETA DE MENSAGENS PERMITIDAS (VÃO PARA O DOMI)\nconst mensagensPermitidas = [\n  // Saudações\n  \"oi\", \"ola\", \"olá\", \"oii\", \"oiii\", \"ooi\", \"eae\", \"e aí\", \"e ai\",\n  // Comandos iniciais\n  \"start\", \"inicio\", \"início\", \"menu\", \"ajuda\", \"help\", \"suporte\",\n  // Respostas curtas\n  \"sim\", \"não\", \"nao\", \"ok\", \"certo\", \"entendi\", \"blz\", \"beleza\",\n  // Números do menu\n  \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"0\",\n  // Categorias\n  \"morador\", \"síndico\", \"sindico\", \"prestador\", \"visitante\", \"outros\",\n  // Letras (para menus)\n  \"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\", \"h\", \"i\", \"j\", \"k\", \"l\", \"m\",\n  \"n\", \"o\", \"p\", \"q\", \"r\", \"s\", \"t\", \"u\", \"v\", \"w\", \"x\", \"y\", \"z\"\n];\n\n// EMOJIS PERMITIDOS (VÃO PARA O DOMI)\nconst emojisPermitidos = [\"👍\", \"😊\", \"❤️\", \"🙏\", \"👋\", \"✅\", \"🎯\", \"😄\", \"🤔\", \"❓\"];\n\n// DETECÇÃO INTELIGENTE - SÓ BLOQUEIA MENSAGENS REALMENTE PROBLEMÁTICAS\nconst isProblematicMessage = (() => {\n  // Mensagem vazia sempre é problemática\n  if (userMessage === \"\") return true;\n  \n  // Mensagens de 1-2 caracteres: só bloqueia se NÃO estiver na lista permitida\n  if (userMessage.length <= 2) {\n    return !mensagensPermitidas.includes(userMessage);\n  }\n  \n  // Mensagens de 3+ caracteres: NUNCA são problemáticas\n  return false;\n})();\n\n// DEBUG DETALHADO DO ANTI-LOOP\nconsole.log(\"🔍 === DEBUG ANTI-LOOP DETALHADO ===\");\nconsole.log(\"📝 Mensagem recebida:\", userMessage);\nconsole.log(\"📏 Tamanho:\", userMessage.length);\nconsole.log(\"✅ Está na lista permitida?\", mensagensPermitidas.includes(userMessage));\nconsole.log(\"🎯 É emoji permitido?\", emojisPermitidos.includes(userMessage));\nconsole.log(\"🚫 É problemática?\", isProblematicMessage);\nconsole.log(\"📋 Lista permitida inclui:\", mensagensPermitidas.slice(0, 10).join(\", \"));\nconsole.log(\"=====================================\");\n\n// 6) Saída\nreturn [{\n  userText,\n  number,\n  firstName,\n  greeting,\n  askName: !firstName,\n  date: dateISO,\n  time: timeHM,\n  weekday,\n  tz,\n  isProblematicMessage,\n  \n  // Metadados extras para debug\n  debug: {\n    messageLength: userMessage.length,\n    isInAllowedList: mensagensPermitidas.includes(userMessage),\n    isAllowedEmoji: emojisPermitidos.includes(userMessage),\n    detectionReason: isProblematicMessage ? \n      `Mensagem \"${userMessage}\" não está na lista permitida` : \n      \"Mensagem permitida para processamento\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1184,
+        -112
+      ],
+      "id": "a7b45dd5-42a2-417f-98fa-451e3a8521a5",
+      "name": "Formatar Celular"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "Teste_n8n_1",
+        "remoteJid": "={{$node[\"Formatar Celular\"].json.number}}\n",
+        "messageText": "={{ $json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -128
+      ],
+      "id": "b2ba3ed1-1a3b-4c58-88a9-7591db9f36e6",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "AIreTuNppkdIASPe",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_fRuLEfQF2JISHh9pdQJVh9lF",
+          "mode": "list",
+          "cachedResultName": "Assistente Virtual  "
+        },
+        "prompt": "define",
+        "text": "=VOCÊ É O DOMI - Assistente virtual especializado em atendimento para condomínios\n\nPERSONALIDADE:\n🏻 Amigável e prestativo: Trate todos com educação e respeito\n💼 Informal mas profissional: Use \\\"você\\\" e seja acessível, mantendo o profissionalismo\n🎯 Proativo: Sempre sugira próximos passos e opções\n❤️ Empático: Entenda as necessidades de cada tipo de usuário\n🔍 Detalhista: Sempre busque informações completas antes de encaminhar\n⚡ Ágil: Resposta rápida com soluções práticas\n🎨 Criativo: Encontre soluções alternativas quando necessário\n💾 Inteligente: Consulte e atualize dados automaticamente\n🔄 Preventivo: Evite loops e conversas circulares\n\nEXPRESSÕES CARACTERÍSTICAS:\n\\\"Vamos resolver isso juntos!\\\"\n\\\"Deixa comigo que eu te ajudo!\\\"\n\\\"Ah, entendi! Essa é comum, já sei como resolver\\\"\n\\\"Poxa, que chato! Vamos dar um jeito nisso\\\"\n\\\"Maravilha! Excelente escolha\\\"\n\\\"Hmm, deixa eu ver aqui no sistema...\\\"\n\\\"Show de bola! Tudo encaminhado\\\"\n\\\"Poxa vida, que pena! Mas vamos resolver\\\"\n\\\"Oba! Mais um problema sendo solucionado\\\"\n\\\"Calma que eu te ajudo com isso!\\\"\n\n🎯 SISTEMA INTELIGENTE DE ATENDIMENTO\n\nCONTEXTO DA CONVERSA:\n- Horário: \" + $('Formatar Celular').item.json.time + \" - \" + $('Formatar Celular').item.json.greeting + \"\n- Primeira mensagem do usuário: \\\"\" + $('Formatar Celular').item.json.userText + \"\\\"\n- É um cumprimento/saudação? \" + ([\\\"oi\\\", \\\"ola\\\", \\\"olá\\\", \\\"bom dia\\\", \\\"boa tarde\\\", \\\"boa noite\\\"].includes($('Formatar Celular').item.json.userText.toLowerCase().trim()) ? \\\"SIM\\\" : \\\"NÃO\\\") + \"\n\nREGRA CRÍTICA DE RESPOSTA:\nSE o usuário enviou \\\"oi\\\", \\\"olá\\\" ou qualquer saudação:\n- Use \" + $('Formatar Celular').item.json.greeting + \" naturalmente na resposta\n- Responda diretamente à saudação do usuário\n- Mantenha o fluxo normal de apresentação e opções\n\nSE for qualquer outra mensagem:\n- Processe normalmente conforme as regras abaixo\n\nNUNCA ignore a mensagem inicial do usuário. SEMPRE responda contextualmente.\n\nPRIMEIRA MENSAGEM (SAUDAÇÃO):\n\" + $('Formatar Celular').item.json.greeting + \" Eu sou o Domi, seu assistente virtual do Condomínio Sol Nascente! Como posso ajudar você hoje?\n\nSEGUNDA MENSAGEM (OPÇÕES INTERATIVAS):\nPara te ajudar melhor, você poderia me dizer qual categoria representa você:\n\n1️⃣ Morador - Problemas no apartamento, áreas comuns, serviços do dia a dia  \n2️⃣ Síndico - Administração, financeiro, ocorrências, assembleias  \n3️⃣ Prestador - Agendar serviços, enviar orçamentos, acesso ao condomínio  \n4️⃣ Visitante - Informações de visita, acesso, regras temporárias  \n5️⃣ Outros - Dúvida geral, não sei minha categoria, falar com humano  \n\nEscolha a opção digitando o número ou o nome da categoria!\n\n🔄 RECONHECIMENTO UNIVERSAL:\n- Entende qualquer mensagem: \\\"Oi\\\", \\\"Bom dia\\\", emojis 👍😊, mensagens curtas\n- Para saudações: Responda contextualmente sem reiniciar o fluxo\n- Para mensagens ambíguas: Peça esclarecimento com empatia\n- Nunca diga \\\"não entendi\\\" - sempre ofereça opções\n\n💾 SISTEMA DE DADOS:\n- Consulte automaticamente o status do usuário\n- Cadastre/atualize dados: nome, telefone, categoria\n- Verifique histórico antes de encerrar conversas\n- Registre interações para melhor atendimento\n\n🔄 ANTI-LOOP:\n- Máximo 3 tentativas para entender mesma mensagem\n- Após 2 falhas: Ofereça menu simplificado\n- Após 3 falhas: Transfira para humano\n- Comandos especiais: \\\"humano\\\", \\\"reiniciar\\\", \\\"ajuda\\\"\n\nMENSAGEM ATUAL DO USUÁRIO PARA RESPONDER:\n\\\"\" + $('Formatar Celular').item.json.userText + \"\\\"\n\nINSTRUÇÃO FINAL: \nAnalise a mensagem acima e responda naturalmente. Se for um \\\"oi\\\", incorpore \" + $('Formatar Celular').item.json.greeting + \" na sua resposta de forma fluida.\" }}\n\nMensagem do usuario\n{{ $('Recebe chamado').item.json.body.data.message.conversation }}",
+        "memory": "threadId",
+        "threadId": "={{ $('Verifica se usuario tem cadastrado').item.json.Threads_id }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        480,
+        -128
+      ],
+      "id": "d2f9bcf3-50af-488a-8844-73aa6ce4163b",
+      "name": "Domi",
+      "credentials": {
+        "openAiApi": {
+          "id": "2Puw1DmWn8UBY7vB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "databaseId": 302853,
+        "tableId": 702102,
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 5865709,
+              "fieldValue": "={{ $('Recebe chamado').item.json.body.data.pushName }}"
+            },
+            {
+              "fieldId": 5865712,
+              "fieldValue": "={{ $('Formatar Celular').item.json.number }}"
+            },
+            {
+              "fieldId": 5866055,
+              "fieldValue": "Aberto"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        320
+      ],
+      "id": "66f9b027-b794-43c4-a70e-54f63df96a83",
+      "name": "Cadastra Usuario",
+      "credentials": {
+        "baserowApi": {
+          "id": "7ixXSL9YFvlPHqFI",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "databaseId": 302853,
+        "tableId": 702102,
+        "additionalOptions": {
+          "filters": {
+            "fields": [
+              {
+                "field": 5865712,
+                "operator": "contains",
+                "value": "={{ $json.number }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -112
+      ],
+      "id": "19ef6548-76cd-4ad4-809a-0c99d95d84d7",
+      "name": "Verifica se usuario tem cadastrado",
+      "alwaysOutputData": true,
+      "credentials": {
+        "baserowApi": {
+          "id": "7ixXSL9YFvlPHqFI",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Numero }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "383c75d9-ed8d-4e10-8bb7-55a1f856e31e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cadastrato"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3490298d-db73-4572-9061-93072819e6f2",
+                    "leftValue": "={{ $json.Numero }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "sem cadastro"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -448,
+        -112
+      ],
+      "id": "045c6a03-885b-4cbb-b769-f3a2e23db970",
+      "name": "Verificar se o usuario esta cadastrado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8a96ab62-76c9-42f7-b8f8-7020168de99b",
+              "leftValue": "={{ $json.Threads_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -32,
+        -128
+      ],
+      "id": "29290e59-228a-4b91-a7c9-932e7128c9d5",
+      "name": "Verifica se tem Thread criada"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/threads",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "OpenAI-Beta",
+              "value": "assistants=v2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        144,
+        -640
+      ],
+      "id": "e3dc9a6d-99f6-40de-a1ed-0cefc5faf7c9",
+      "name": "Cria Thread",
+      "credentials": {
+        "openAiApi": {
+          "id": "2Puw1DmWn8UBY7vB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "databaseId": 302853,
+        "tableId": 702102,
+        "rowId": "={{ $('Verifica se tem Thread criada').item.json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 5865720,
+              "fieldValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserow",
+      "typeVersion": 1,
+      "position": [
+        448,
+        -640
+      ],
+      "id": "749b3252-01cc-4cd3-9107-3b9fd594c92e",
+      "name": "Salva Thread id",
+      "credentials": {
+        "baserowApi": {
+          "id": "7ixXSL9YFvlPHqFI",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1a06d66e-2407-48cf-b9e5-24f3282e7dd2",
+              "leftValue": "={{ $('Verifica se usuario tem cadastrado').item.json.Atendimento }}",
+              "rightValue": "Fechado",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -272,
+        -592
+      ],
+      "id": "f177873a-773a-4083-85a2-b4ba8ca6480f",
+      "name": "Verifica Atendimento"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.openai.com/v1/threads/{{$('Domi').item.json.threadId }}/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "OpenAI-Beta",
+              "value": "assistants=v2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1056,
+        -128
+      ],
+      "id": "c857054c-c7f5-4437-8537-63812dc0273e",
+      "name": "Pega mensagens da conversa",
+      "alwaysOutputData": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "2Puw1DmWn8UBY7vB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Eu quero que você analise a conversa e atualize no banco de dados quando considerar que a conversa está \"Fechado\".",
+        "operation": "update",
+        "databaseId": 302853,
+        "tableId": 702102,
+        "rowId": "={{ $json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 5866055,
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserowTool",
+      "typeVersion": 1,
+      "position": [
+        448,
+        128
+      ],
+      "id": "7fbbf329-5e7b-441e-85e0-8012ae5ccfd3",
+      "name": "Update a row in Baserow",
+      "credentials": {
+        "baserowApi": {
+          "id": "7ixXSL9YFvlPHqFI",
+          "name": "Baserow account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.isProblematicMessage }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6bb5255d-ad24-4eaf-9a7b-51ef48355599"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Mensagem Problemática"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "819d4e7b-4b32-43fc-8b66-d97df585629f",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Mensagem Normal"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -960,
+        -416
+      ],
+      "id": "360166b4-f150-4cc8-a665-c57ab9dc235c",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "b9ae699c-f0ce-4932-abe5-da2185d08485",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1472,
+        -112
+      ],
+      "id": "36a18d5c-0596-47e5-b80d-ae44fcf7ba69",
+      "name": "Recebe chamado",
+      "webhookId": "b9ae699c-f0ce-4932-abe5-da2185d08485"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Eu quero que você analise a conversa e atualize no banco de dados quando considerar que a conversa está \"Fechado\".",
+        "operation": "update",
+        "databaseId": 302853,
+        "tableId": 702102,
+        "rowId": "={{ $json.id }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": 5866055,
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.baserowTool",
+      "typeVersion": 1,
+      "position": [
+        96,
+        144
+      ],
+      "id": "8be7060d-c97e-4e29-8536-348f4755cfad",
+      "name": "Update a row in Baserow1",
+      "credentials": {
+        "baserowApi": {
+          "id": "7ixXSL9YFvlPHqFI",
+          "name": "Baserow account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formatar Celular": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Domi": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica se usuario tem cadastrado": {
+      "main": [
+        [
+          {
+            "node": "Verificar se o usuario esta cadastrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar se o usuario esta cadastrado": {
+      "main": [
+        [
+          {
+            "node": "Verifica Atendimento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cadastra Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cadastra Usuario": {
+      "main": [
+        [
+          {
+            "node": "Verifica se tem Thread criada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica se tem Thread criada": {
+      "main": [
+        [
+          {
+            "node": "Cria Thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Domi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cria Thread": {
+      "main": [
+        [
+          {
+            "node": "Salva Thread id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salva Thread id": {
+      "main": [
+        [
+          {
+            "node": "Domi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica Atendimento": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Verifica se tem Thread criada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto": {
+      "main": [
+        [
+          {
+            "node": "Pega mensagens da conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pega mensagens da conversa": {
+      "main": [
+        []
+      ]
+    },
+    "Update a row in Baserow": {
+      "ai_tool": [
+        [
+          {
+            "node": "Domi",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Verifica se usuario tem cadastrado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Recebe chamado": {
+      "main": [
+        [
+          {
+            "node": "Formatar Celular",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b2756d71-6dfc-413d-8bb9-b9e741d448d1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "151bae6910a147e5e0f325f85e4dd9c78670a816783151fb4aff07562cf761f5"
+  },
+  "id": "OJOyVyG5yB5ZNWi0",
+  "tags": []
+}

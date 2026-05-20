@@ -1,0 +1,332 @@
+{
+  "name": "[TOOL] CHATWOOT LABELS ATENDE HUMANO",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "37fa465b-86f8-455b-a4fe-0fcf50449552",
+              "name": "nome",
+              "value": "={{ $json.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "f6950266-833f-4e17-84a7-12b77d72281e",
+              "name": "telefone",
+              "value": "={{ $json.telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "89843d3c-2ee8-4868-b52b-d9a76ce4f6a9",
+              "name": "id_conta",
+              "value": "={{ $json.id_conta }}",
+              "type": "string"
+            },
+            {
+              "id": "669e81fd-1729-4acb-8851-2361103ea33a",
+              "name": "id_chat",
+              "value": "={{ $json.id_chat }}",
+              "type": "string"
+            },
+            {
+              "id": "c98c91b7-5536-40b5-8028-e49719314f03",
+              "name": "id_mensagem",
+              "value": "={{ $json.id_mensagem }}",
+              "type": "string"
+            },
+            {
+              "id": "794d8a9e-622f-4e72-890a-2545058db4b3",
+              "name": "id_user",
+              "value": "={{ $json.id_user }}",
+              "type": "string"
+            },
+            {
+              "id": "68acb29b-16c9-4717-b12a-7c0673f19c8a",
+              "name": "url_chatwoot",
+              "value": "={{ $json.url_chatwoot }}",
+              "type": "string"
+            },
+            {
+              "id": "fbb89985-7868-42ef-956d-7bfae2158bd5",
+              "name": "operacao",
+              "value": "={{ $json.operacao }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        240
+      ],
+      "id": "e710384e-36c4-4f44-9e8c-aa40d4aec9e5",
+      "name": "setData"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('setData').item.json.url_chatwoot }}/api/v1/accounts/{{ $('setData').item.json.id_conta }}/conversations/{{ $('setData').item.json.id_chat }}/labels",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "labels",
+              "value": "={{ $json.payload.append('atende-humano').unique() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        112,
+        -112
+      ],
+      "id": "a847fe42-d09c-4668-9596-08bb6470e717",
+      "name": "ADD LABEL",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hTcomFykOc1KMw5B",
+          "name": "chatwoot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.operacao }}",
+                    "rightValue": "atendeHumano",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "92f4ef76-4ec6-4c8c-810e-435f6e60f2ca"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "atende humano"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        0,
+        240
+      ],
+      "id": "98f35146-f343-4089-93ef-54781451ad7c",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "nome"
+            },
+            {
+              "name": "telefone"
+            },
+            {
+              "name": "id_conta"
+            },
+            {
+              "name": "id_chat"
+            },
+            {
+              "name": "id_mensagem"
+            },
+            {
+              "name": "id_user"
+            },
+            {
+              "name": "url_chatwoot"
+            },
+            {
+              "name": "operacao"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -704,
+        240
+      ],
+      "id": "dd18d46c-4610-4057-9c73-430b671d8355",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url_chatwoot }}/api/v1/accounts/{{ $json.id_conta }}/conversations/{{ $json.id_chat }}/labels",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        288,
+        240
+      ],
+      "id": "20f009be-ab43-4a5f-bcda-55a7b7a2fb7c",
+      "name": "getLabels",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hTcomFykOc1KMw5B",
+          "name": "chatwoot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('setData').item.json.url_chatwoot }}/api/v1/accounts/{{ $('setData').item.json.id_conta }}/conversations/{{ $('setData').item.json.id_chat }}/labels",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "labels",
+              "value": "={{ $json.payload.append('atende-humano').unique() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        240
+      ],
+      "id": "771721ef-93bd-4acb-8809-002f72737632",
+      "name": "atendimentoHumano",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "hTcomFykOc1KMw5B",
+          "name": "chatwoot"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "nome": "Ruan",
+          "telefone": "554896104362@s.whatsapp.net",
+          "id_conta": 2,
+          "id_chat": 17,
+          "id_mensagem": 418,
+          "id_user": 2,
+          "url_chatwoot": "https://n8n-1-chatwoot.mbsyg5.easypanel.host",
+          "operacao": "atendeHumano"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "setData": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "getLabels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "setData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getLabels": {
+      "main": [
+        [
+          {
+            "node": "atendimentoHumano",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d9e5506c-f4df-47e3-b04c-61afa43dad9e",
+  "meta": {
+    "instanceId": "151bae6910a147e5e0f325f85e4dd9c78670a816783151fb4aff07562cf761f5"
+  },
+  "id": "7CZLi2vMnpgb7Mwz",
+  "tags": []
+}

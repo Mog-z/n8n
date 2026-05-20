@@ -1,0 +1,461 @@
+{
+  "name": "PDF_RESPOSTA",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "numero_cliente"
+            },
+            {
+              "name": "nome_cliente"
+            },
+            {
+              "name": "delay"
+            },
+            {
+              "name": "data"
+            },
+            {
+              "name": "hora"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "cnpj"
+            },
+            {
+              "name": "nome_empresa"
+            },
+            {
+              "name": "telefone_empresa"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -144,
+        -336
+      ],
+      "id": "b70853c7-cf64-4791-b23e-bffead98ecfb",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n-1-gotenberg.mbsyg5.easypanel.host/forms/chromium/convert/url",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.URL }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "myURL.pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        -784
+      ],
+      "id": "e544599a-097e-4cf5-878f-d4e77f7ffc56",
+      "name": "URL para PDF"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "854fd544-056c-4f54-bf43-cdd60c9ebe13",
+              "name": "URL",
+              "value": "=https://alcenicorrea.com/",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        -784
+      ],
+      "id": "2cc85936-2e85-4588-93d8-089a4dce8f61",
+      "name": "URL"
+    },
+    {
+      "parameters": {
+        "content": "## RESPOSTA CLIENTE CRIAÇÃO DE PDF",
+        "height": 688,
+        "width": 2640,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -752,
+        -864
+      ],
+      "typeVersion": 1,
+      "id": "18f20d21-02a1-4c53-b39a-494e623671cf",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# EM CASO DE ENVIAR SITE VIA PDF, USAREMOS ESSES NODES",
+        "height": 368,
+        "width": 864
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -416,
+        -992
+      ],
+      "typeVersion": 1,
+      "id": "c9b0b77d-9b23-49b7-9379-615a3db5ee0f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0f259bed-8ecb-486b-a223-252c1d249fa0",
+              "name": "numero_cliente",
+              "value": "={{ $json.numero_cliente }}",
+              "type": "string"
+            },
+            {
+              "id": "102b6871-106d-45f0-8469-fc98cbf4f8a0",
+              "name": " nome_cliente",
+              "value": "={{ $json[' nome_cliente'] }}",
+              "type": "string"
+            },
+            {
+              "id": "9e325ad4-b5a5-4218-a241-b08f305ca07d",
+              "name": "delay",
+              "value": "={{ $json.delay }}",
+              "type": "number"
+            },
+            {
+              "id": "a1b2c3d4-0001-0001-0001-000000000001",
+              "name": "data",
+              "value": "={{ new Date().toLocaleDateString('pt-BR') }}",
+              "type": "string"
+            },
+            {
+              "id": "a1b2c3d4-0001-0001-0001-000000000002",
+              "name": "hora",
+              "value": "={{ new Date().toLocaleTimeString('pt-BR') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        -560
+      ],
+      "id": "bbf70339-4c7b-4b36-9c91-da677b8312fb",
+      "name": "tratamento de dados"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Documento Médico Oficial</title>\n  <style>\n    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }\n    body { background: #ffffff; color: #000000; padding: 40px; font-size: 14px; line-height: 1.5; }\n    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 25px; }\n    .clinic-info h1 { font-size: 22px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }\n    .clinic-info p { font-size: 12px; color: #333; }\n    .doc-meta { text-align: right; }\n    .doc-meta .doc-type { font-size: 16px; font-weight: bold; text-transform: uppercase; margin-bottom: 8px; display: block; }\n    .doc-meta p { font-size: 12px; margin-bottom: 3px; }\n    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }\n    .info-table th, .info-table td { border: 1px solid #000; padding: 6px 10px; font-size: 13px; text-align: left; }\n    .info-table th { background-color: #f2f2f2; width: 15%; white-space: nowrap; }\n    .info-table td { width: 35%; }\n    .section-title { font-size: 14px; font-weight: bold; text-transform: uppercase; background-color: #e6e6e6; border: 1px solid #000; padding: 5px 10px; margin-bottom: -1px; }\n    .document-body { border: 1px solid #000; padding: 20px; margin-bottom: 25px; min-height: 150px; font-family: \"Times New Roman\", Times, serif; font-size: 16px; line-height: 1.6; }\n    .data-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }\n    .data-table th, .data-table td { border: 1px solid #000; padding: 8px 10px; font-size: 13px; }\n    .data-table th { background-color: #f2f2f2; text-transform: uppercase; font-size: 12px; }\n    .data-table .align-right { text-align: right; }\n    .data-table .total-row td { font-weight: bold; background-color: #e6e6e6; }\n    .signatures { display: flex; justify-content: space-between; margin-top: 60px; margin-bottom: 30px; }\n    .signature-box { width: 45%; text-align: center; }\n    .signature-line { border-top: 1px solid #000; padding-top: 5px; font-size: 13px; font-weight: bold; }\n    .signature-sub { font-size: 11px; color: #555; }\n    .footer-disclaimer { border-top: 1px solid #000; padding-top: 10px; font-size: 10px; color: #555; text-align: justify; }\n    @media print { body { padding: 0; background: none; } .document-body { page-break-inside: auto; } tr { page-break-inside: avoid; } }\n  </style>\n</head>\n<body>\n\n<div class=\"header\">\n  <div class=\"clinic-info\">\n    <h1>Centro Médico Referência</h1>\n    <p>CNPJ: 00.000.000/0001-00</p>\n    <p>Av. Principal, 1000 - Bairro, Cidade/UF</p>\n    <p>Contato: (00) 0000-0000 | contato@centromedico.com.br</p>\n  </div>\n  <div class=\"doc-meta\">\n    <span class=\"doc-type\">{{ $('When Executed by Another Workflow').item.json.tipo_documento || 'Documento Médico' }}</span>\n    <p><strong>Data:</strong> {{ $now.setZone('America/Sao_Paulo').format('dd/MM/yyyy') }}</p>\n    <p><strong>Hora:</strong> {{ $now.setZone('America/Sao_Paulo').format('HH:mm') }}</p>\n    <p><strong>Protocolo:</strong> {{ $now.toMillis() }}</p>\n  </div>\n</div>\n\n<table class=\"info-table\">\n  <tr>\n    <th>Paciente:</th>\n    <td colspan=\"3\">{{ $('When Executed by Another Workflow').item.json[' nome_cliente'] || $('When Executed by Another Workflow').item.json['nome_cliente'] || 'Paciente Não Informado' }}</td>\n  </tr>\n  <tr>\n    <th>Telefone:</th>\n    <td>{{ $('When Executed by Another Workflow').item.json.numero_cliente || 'N/A' }}</td>\n    <th>Atendente:</th>\n    <td>Assistente Virtual</td>\n  </tr>\n</table>\n\n<div class=\"section-title\">Descrição Clínica / Prescrição / Observações</div>\n<div class=\"document-body\">\n  {{ $('When Executed by Another Workflow').item.json.observacoes || 'Nenhuma observação descrita.' }}\n</div>\n\n<div class=\"section-title\">Relação de Exames / Orçamento</div>\n<table class=\"data-table\">\n  <thead>\n    <tr>\n      <th style=\"width: 15%; text-align: center;\">Item</th>\n      <th style=\"width: 50%; text-align: left;\">Descrição do Procedimento / Exame</th>\n      <th style=\"width: 15%; text-align: center;\">Qtd.</th>\n      <th style=\"width: 20%; text-align: right;\">Valor (R$)</th>\n    </tr>\n  </thead>\n  <tbody>\n    {{ $('When Executed by Another Workflow').item.json.linhas_tabela || '<tr><td colspan=\"4\" style=\"text-align:center;\">Nenhum item adicionado</td></tr>' }}\n    \n    <tr class=\"total-row\">\n      <td colspan=\"3\" class=\"align-right\">VALOR TOTAL ESTIMADO:</td>\n      <td class=\"align-right\">{{ $('When Executed by Another Workflow').item.json.valor_total || 'R$ 0,00' }}</td>\n    </tr>\n  </tbody>\n</table>\n\n<div class=\"signatures\">\n  <div class=\"signature-box\">\n    <div class=\"signature-line\">Assinatura do Paciente / Responsável</div>\n    <div class=\"signature-sub\">Reconheço e concordo com os termos descritos</div>\n  </div>\n  <div class=\"signature-box\">\n    <div class=\"signature-line\">Carimbo e Assinatura do Profissional</div>\n    <div class=\"signature-sub\">Responsável Técnico</div>\n  </div>\n</div>\n\n<div class=\"footer-disclaimer\">\n  Este documento tem validade legal mediante assinatura do profissional responsável. Valores de orçamentos são válidos por 15 dias a partir da data de emissão. A prescrição médica deve ser seguida conforme as orientações descritas. Em caso de dúvidas, entre em contato com a nossa central de atendimento. Documento emitido eletronicamente.\n</div>\n\n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        -336
+      ],
+      "id": "dfea66c7-035b-4b3d-970e-0c45e0efe680",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -336
+      ],
+      "id": "d7f59f8c-2b65-4d7c-9846-6b3f179ab875",
+      "name": "Extract from File3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "854fd544-056c-4f54-bf43-cdd60c9ebe13",
+              "name": "html",
+              "value": "={{ $json.html.base64Encode() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        -336
+      ],
+      "id": "bd617dbd-6c6a-4a4e-9834-0568d4edb326",
+      "name": "Campos1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n-1-evolutionapi.mbsyg5.easypanel.host/message/sendMedia/Zheyrion",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('When Executed by Another Workflow').item.json.numero_cliente }}"
+            },
+            {
+              "name": "media",
+              "value": "={{ $json.data }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ $('When Executed by Another Workflow').item.json.delay }}"
+            },
+            {
+              "name": "mimetype",
+              "value": "application/pdf"
+            },
+            {
+              "name": "fileName",
+              "value": "myhtmlpdf.pdf"
+            },
+            {
+              "name": "mediatype",
+              "value": "document"
+            },
+            {
+              "name": " nome_cliente",
+              "value": "={{ $('When Executed by Another Workflow').item.json.nome_cliente }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1408,
+        -336
+      ],
+      "id": "cd5dd389-2c91-4af0-a0f9-74f09a2d25bd",
+      "name": "resposta audio",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Hly9YFOIlylzrdL4",
+          "name": "evolutionzheyrion"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "html",
+        "options": {
+          "fileName": "index.html",
+          "mimeType": "text/html"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        -336
+      ],
+      "id": "5fc3f479-9528-44bf-852a-243e620deddd",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n-1-gotenberg.mbsyg5.easypanel.host/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        -336
+      ],
+      "id": "ba63f8f5-657f-4165-8d40-f152e6f8818e",
+      "name": "HTML para PDF1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst exames = input.itens_orcamento || [];\n\nlet linhas = \"\";\n\nlet listaItens = Array.isArray(exames) ? exames : [];\ntry {\n    if (typeof exames === 'string') listaItens = JSON.parse(exames);\n} catch (e) {\n    listaItens = [];\n}\n\nif (listaItens.length === 0) {\n    linhas = '<tr><td colspan=\"4\" style=\"text-align:center; padding: 10px;\">Nenhum item adicionado</td></tr>';\n} else {\n    listaItens.forEach((ex, index) => {\n        linhas += `<tr>\n            <td style=\"text-align: center; border: 1px solid #000; padding: 8px;\">${String(index + 1).padStart(2, '0')}</td>\n            <td style=\"border: 1px solid #000; padding: 8px;\">${ex.desc || ex.descricao || 'Item'}</td>\n            <td style=\"text-align: center; border: 1px solid #000; padding: 8px;\">${ex.qtd || 1}</td>\n            <td style=\"text-align: right; border: 1px solid #000; padding: 8px;\">R$ ${ex.valor || ex.preco || '0,00'}</td>\n        </tr>`;\n    });\n}\n\nreturn {\n    nome_cliente: input.nome_cliente || \"Paciente não identificado\",\n    email: input.email || \"N/A\",\n    numero_cliente: input.numero_cliente || \"N/A\",\n    nome_empresa: input.nome_empresa || \"\",\n    cnpj: input.cnpj || \"\",\n    observacoes: input.observacoes || \"Sem observações adicionais para este documento.\",\n    linhas_tabela: linhas,\n    valor_total: input.valor_total || \"0,00\",\n    tipo_documento: input.tipo_documento || \"Documento Médico\"\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -336
+      ],
+      "id": "77514a95-36f6-4867-9242-4b7deaf6ba13",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "URL": {
+      "main": [
+        [
+          {
+            "node": "URL para PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tratamento de dados": {
+      "main": [
+        []
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Campos1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File3": {
+      "main": [
+        [
+          {
+            "node": "resposta audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campos1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "HTML para PDF1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML para PDF1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0dc78c2b-2108-49f9-b3cd-2a49408817ee",
+  "meta": {
+    "instanceId": "151bae6910a147e5e0f325f85e4dd9c78670a816783151fb4aff07562cf761f5"
+  },
+  "id": "NU9mA12s8FMsw5LQ",
+  "tags": []
+}
